@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Insentif Store" />
+  <title>Kalkulator Insentif Store</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <img src="logo.svg" alt="Logo Insentif Store" class="brand-logo" />
+        <div>
+          <h1>Kalkulator Insentif Store</h1>
+          <p>Jabatan, Poin, dan Hari Kerja</p>
+        </div>
+      </div>
+      <div class="header-actions no-print">
+        <button id="btnInstallHeader" class="btn btn-sm btn-install" style="display:none;" onclick="pasangAplikasi()">Pasang</button>
+        <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;" onclick="salinWhatsApp()">Salin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="installBanner" class="install-banner no-print" style="display:none;">
+      <span>Pasang aplikasi ini di layar utama HP agar lebih mudah dibuka.</span>
+      <button class="btn btn-sm btn-install" onclick="pasangAplikasi()">Pasang</button>
+    </div>
+
+    <section id="tab-kalkulator" class="tab-panel active">
+      <div class="card">
+        <h2>Periode dan Total Insentif</h2>
+        <div class="row">
+          <div>
+            <label for="periode">Bulan dan Tahun</label>
+            <input type="month" id="periode" onchange="onPeriodeChange()" />
+          </div>
+          <div>
+            <label for="hariPeriode">Jumlah Hari Periode</label>
+            <input type="number" id="hariPeriode" min="1" max="31" value="30" oninput="hitungSemua()" />
+          </div>
+        </div>
+        <label for="totalInsentif">Total Insentif Store (Rupiah)</label>
+        <input type="number" id="totalInsentif" min="0" step="1000" value="3000000" oninput="hitungSemua()" />
+
+        <label for="kategori">Kategori Pembagian</label>
+        <select id="kategori" onchange="onKategoriChange()">
+          <option value="A">Kategori 1: 3 Orang Supervisor Incharge (50% Supervisor / 50% Crew)</option>
+          <option value="B">Kategori 2: 2 Orang Supervisor Incharge (40% Supervisor / 60% Crew)</option>
+          <option value="C">Kategori 3: 1 Supervisor + Crew Incharge (40% Supervisor / 60% Crew)</option>
+        </select>
+
+        <div id="opsiKategoriB" style="display:none;">
+          <label for="subKategoriB">Skema Pembagian 2 Supervisor</label>
+          <select id="subKategoriB" onchange="hitungSemua()">
+            <option value="55-45">55% untuk 1st Man dan 45% untuk 2nd Man (sudah lulus Supervisor)</option>
+            <option value="60-40">60% untuk 1st Man dan 40% untuk 2nd Man (Supervisor Trainee)</option>
+          </select>
+        </div>
+        <p class="note" id="infoPeriode"></p>
+      </div>
+
+      <div class="card">
+        <h2>Ringkasan Hasil Perhitungan</h2>
+        <div id="ringkasanUtama"></div>
+        <div class="btn-group no-print">
+          <button class="btn btn-primary" onclick="simpanRiwayat()">Simpan ke Riwayat</button>
+          <button class="btn btn-outline" onclick="salinWhatsApp()">Salin untuk WhatsApp</button>
+          <button class="btn btn-outline" onclick="unduhCSV()">Unduh Tabel (CSV)</button>
+          <button class="btn btn-outline" onclick="unduhJSON()">Unduh Data (JSON)</button>
+          <button class="btn btn-outline" onclick="window.print()">Cetak PDF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Rincian Insentif Per Jabatan</h2>
+        <div class="table-wrap" id="tabelHasil"></div>
+      </div>
+    </section>
+
+    <section id="tab-karyawan" class="tab-panel">
+      <div class="card">
+        <h2>Tambah Posisi Karyawan atau Rotasi</h2>
+        <p class="note">Tidak perlu memasukkan nama. Cukup pilih jabatan, status rotasi, masa kerja, dan jumlah hari kerja di store.</p>
+        <div class="row">
+          <div>
+            <label for="jabatanInput">Jabatan</label>
+            <select id="jabatanInput">
+              <option value="Supervisor 1st Man">Supervisor 1st Man</option>
+              <option value="Supervisor 2nd Man">Supervisor 2nd Man</option>
+              <option value="Supervisor 3rd Man">Supervisor 3rd Man</option>
+              <option value="Crew Incharge">Crew Incharge</option>
+              <option value="Senior Crew" selected>Senior Crew (4 poin)</option>
+              <option value="Junior Crew">Junior Crew (3 poin)</option>
+              <option value="Trainee Crew">Trainee Crew (2 poin)</option>
+            </select>
+          </div>
+          <div>
+            <label for="hariKerjaInput">Jumlah Hari Kerja di Store</label>
+            <input type="number" id="hariKerjaInput" min="0" max="31" value="30" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="statusRotasiInput">Status Rotasi</label>
+            <select id="statusRotasiInput">
+              <option value="Normal">Normal</option>
+              <option value="Awal Rotasi di Store">Awal Rotasi di Store</option>
+              <option value="Sebelum Rotasi">Sebelum Rotasi</option>
+              <option value="Pindah Jabatan atau Poin">Pindah Jabatan atau Poin</option>
+            </select>
+          </div>
+          <div>
+            <label for="masaKerjaInput">Status Masa Kerja (untuk Crew)</label>
+            <select id="masaKerjaInput">
+              <option value="lebih">Lebih dari 1 bulan</option>
+              <option value="kurang">1 bulan atau kurang (0 poin)</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="tambahPosisi()">Tambah ke Daftar</button>
+          <button class="btn btn-outline btn-sm" onclick="muatContoh()">Muat Data Contoh</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Posisi Aktif (<span id="jumlahPosisi">0</span>)</h2>
+        <div id="daftarKaryawan"></div>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="tab-panel">
+      <div class="card">
+        <h2>Status Audit dan Rekonsiliasi</h2>
+        <div id="auditStatus"></div>
+      </div>
+      <div class="card">
+        <h2>Jejak Audit 6 Langkah</h2>
+        <div id="auditLangkah"></div>
+      </div>
+      <div class="card">
+        <h2>Tabel Audit Per Jabatan</h2>
+        <div class="table-wrap" id="auditTabel"></div>
+      </div>
+    </section>
+
+    <section id="tab-riwayat" class="tab-panel">
+      <div class="card">
+        <h2>Riwayat Perhitungan Tersimpan</h2>
+        <div id="daftarRiwayat"></div>
+      </div>
+    </section>
+
+    <section id="tab-panduan" class="tab-panel">
+      <div class="card">
+        <h2>Aturan Pembagian Insentif</h2>
+        <h3>1. Kategori 3 Orang Supervisor Incharge</h3>
+        <p class="note">50% untuk Supervisor (40% 1st Man, 35% 2nd Man, 25% 3rd Man) dan 50% untuk Crew.</p>
+        <h3>2. Kategori 2 Orang Supervisor Incharge</h3>
+        <p class="note">40% untuk Supervisor (55% / 45% atau 60% / 40% untuk Supervisor Trainee) dan 60% untuk Crew. Jika ada Crew Incharge, poinnya masuk ke Senior Crew (4 poin).</p>
+        <h3>3. Kategori 1 Supervisor dan Crew Incharge</h3>
+        <p class="note">40% untuk Supervisor (70% untuk 1st Man, 30% ditambahkan ke insentif Crew) dan 60% untuk Crew. Crew Incharge memperoleh 5 poin.</p>
+        <h3>4. Poin dan Rotasi</h3>
+        <p class="note">Trainee Crew: 2 poin, Junior Crew: 3 poin, Senior Crew: 4 poin, Crew Incharge: 5 poin (khusus Kategori 3). Hanya Crew dengan masa kerja lebih dari 1 bulan yang mendapatkan poin. Perhitungan rotasi dihitung proporsional berdasarkan jumlah hari kerja di store dibandingkan jumlah hari periode bulan berjalan.</p>
+      </div>
+      <div class="card">
+        <h2>Cara Memasang di Layar Utama HP Android</h2>
+        <p class="note"><strong>Penting:</strong> Chrome memblokir instalasi aplikasi web jika dibuka langsung dari folder file HP (alamat <code>file://</code>).</p>
+        <p class="note">1. Unggah seluruh isi folder ZIP ini ke layanan hosting gratis seperti <strong>GitHub Pages</strong> atau <strong>Netlify Drop</strong> (seret folder ke situsnya).</p>
+        <p class="note">2. Buka tautan <strong>HTTPS</strong> yang didapat melalui Google Chrome di HP Android.</p>
+        <p class="note">3. Ketuk tombol <strong>Pasang</strong> di pojok kanan atas aplikasi, atau ketuk menu titik tiga di Chrome lalu pilih <strong>Instal aplikasi / Tambahkan ke layar utama</strong>.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav no-print">
+    <button class="active" onclick="bukaTab('kalkulator', this)"><span class="ico">🧮</span><span>Kalkulator</span></button>
+    <button onclick="bukaTab('karyawan', this)"><span class="ico">👥</span><span>Karyawan</span></button>
+    <button onclick="bukaTab('audit', this)"><span class="ico">✅</span><span>Audit</span></button>
+    <button onclick="bukaTab('riwayat', this)"><span class="ico">🗂️</span><span>Riwayat</span></button>
+    <button onclick="bukaTab('panduan', this)"><span class="ico">📘</span><span>Panduan</span></button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
